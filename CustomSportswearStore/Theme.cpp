@@ -267,8 +267,6 @@ wxSize RoomOnScreen(wxTopLevelWindow* window) {
 }
 
 void SizeWithinScreen(wxTopLevelWindow* window, wxSize needed, const wxSize& preferred) {
-    // A window taller than the screen gets centred with its title bar, and the
-    // close button with it, above the top edge.
     const wxSize room = RoomOnScreen(window);
     needed.DecTo(room);
     window->SetMinClientSize(needed);

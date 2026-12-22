@@ -11,7 +11,6 @@
 
 namespace {
     constexpr int kPad = 28;
-    // Keeps the scrolling options inside the rounded border of their card.
     constexpr int kInset = 8;
 }
 
@@ -111,7 +110,6 @@ void ProductFrame::BuildLayout() {
     m_formCard = Theme::MakeCard(root);
     wxBoxSizer* card = new wxBoxSizer(wxVERTICAL);
     m_formCard->SetSizer(card);
-    // The options scroll on a short screen; quantity and the cart button stay put.
     m_options = new wxScrolledWindow(m_formCard, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
     m_options->SetBackgroundColour(*wxWHITE);
     m_options->SetScrollRate(0, FromDIP(12));
