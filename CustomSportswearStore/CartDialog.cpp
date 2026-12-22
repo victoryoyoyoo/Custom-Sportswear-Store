@@ -218,8 +218,7 @@ CartDialog::CartDialog(wxWindow* parent)
     m_emptyPanel->Show(ShoppingCart::Get().IsEmpty());
     const wxSize needed = root->ComputeFittingClientSize(this);
     const wxSize preferred = FromDIP(wxSize(1180, 660));
-    SetMinClientSize(needed);
-    SetClientSize(wxSize(std::max(needed.x, preferred.x), std::max(needed.y, preferred.y)));
+    Theme::SizeWithinScreen(this, needed, preferred);
     CentreOnParent();
 
     m_minus->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { ChangeQuantity(-1); });

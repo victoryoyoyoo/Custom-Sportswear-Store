@@ -40,6 +40,8 @@ private:
 
     wxPanel* m_root = nullptr;
     wxPanel* m_formCard = nullptr;
+    wxScrolledWindow* m_options = nullptr;
+    bool m_compact = false;
     Turntable* m_preview = nullptr;
     Widgets::ChipPicker* m_sideChips = nullptr;
     SwatchPicker* m_swatches = nullptr;

@@ -5,11 +5,14 @@
 #include "SwatchPicker.h"
 #include "Turntable.h"
 #include <wx/statline.h>
+#include <wx/settings.h>
 #include <algorithm>
 #include <cmath>
 
 namespace {
     constexpr int kPad = 28;
+    // Keeps the scrolling options inside the rounded border of their card.
+    constexpr int kInset = 8;
 }
 
 ProductFrame::ProductFrame(wxWindow* parent, int productIndex)
@@ -28,15 +31,16 @@ const Colorway& ProductFrame::CurrentColorway() const {
 
 wxStaticText* ProductFrame::AddSection(wxSizer* sizer, const wxString& title) {
     wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-    wxPanel* bar = new wxPanel(m_formCard, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(3, 16)));
+    wxPanel* bar = new wxPanel(m_options, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(3, 16)));
     bar->SetBackgroundColour(Theme::kOrange);
     row->Add(bar, 0, wxALIGN_CENTER_VERTICAL);
-    row->Add(Theme::MakeLabel(m_formCard, title, 12, true), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
+    row->Add(Theme::MakeLabel(m_options, title, 12, true), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(8));
     row->AddStretchSpacer();
-    wxStaticText* value = Theme::MakeLabel(m_formCard, wxEmptyString, 10, false, Theme::kMuted);
+    wxStaticText* value = Theme::MakeLabel(m_options, wxEmptyString, 10, false, Theme::kMuted);
     row->Add(value, 0, wxALIGN_CENTER_VERTICAL);
-    sizer->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(kPad));
-    sizer->AddSpacer(FromDIP(12));
+    sizer->AddSpacer(FromDIP(m_compact ? 8 : kPad - kInset));
+    sizer->Add(row, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad - kInset));
+    sizer->AddSpacer(FromDIP(m_compact ? 6 : 12));
     return value;
 }
 
@@ -105,24 +109,32 @@ void ProductFrame::BuildLayout() {
     body->Add(previewCard, 4, wxEXPAND | wxRIGHT, FromDIP(8));
 
     m_formCard = Theme::MakeCard(root);
+    wxBoxSizer* card = new wxBoxSizer(wxVERTICAL);
+    m_formCard->SetSizer(card);
+    // The options scroll on a short screen; quantity and the cart button stay put.
+    m_options = new wxScrolledWindow(m_formCard, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL);
+    m_options->SetBackgroundColour(*wxWHITE);
+    m_options->SetScrollRate(0, FromDIP(12));
     wxBoxSizer* form = new wxBoxSizer(wxVERTICAL);
-    m_formCard->SetSizer(form);
+    m_options->SetSizer(form);
+    card->Add(m_options, 1, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(kInset));
 
+    m_compact = Theme::RoomOnScreen(this).y < FromDIP(860);
     m_colorValue = AddSection(form, L(wxT("選擇配色"), wxT("Colour")));
-    m_swatches = new SwatchPicker(m_formCard, (int)Catalog::Colorways().size());
-    form->Add(m_swatches, 0, wxLEFT | wxRIGHT, FromDIP(21));
+    m_swatches = new SwatchPicker(m_options, (int)Catalog::Colorways().size());
+    form->Add(m_swatches, 0, wxLEFT | wxRIGHT, FromDIP(21 - kInset));
     m_swatches->OnSelectionChanged([this](int) { RefreshPreview(true); });
 
     m_sizeValue = AddSection(form, product.sizeTitle);
     if (product.sizes.size() > 1) {
         std::vector<wxString> labels;
         for (const SizeOption& s : product.sizes) labels.push_back(s.label);
-        m_sizes = new Widgets::ChipPicker(m_formCard, labels, product.defaultSize);
+        m_sizes = new Widgets::ChipPicker(m_options, labels, product.defaultSize);
         wxBoxSizer* sizeRow = new wxBoxSizer(wxHORIZONTAL);
         sizeRow->Add(m_sizes, 0, wxALIGN_CENTER_VERTICAL);
         if (product.sizeAdvice != SizeAdvice::None) {
             sizeRow->AddStretchSpacer();
-            auto* advice = Theme::MakeSecondaryButton(m_formCard, L(wxT("尺寸建議"), wxT("Size advice")), 10);
+            auto* advice = Theme::MakeSecondaryButton(m_options, L(wxT("尺寸建議"), wxT("Size advice")), 10);
             advice->SetMinSize(FromDIP(wxSize(-1, 36)));
             sizeRow->Add(advice, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, FromDIP(12));
             advice->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
@@ -130,34 +142,35 @@ void ProductFrame::BuildLayout() {
                 if (Theme::ShowModalDialog(dialog) == wxID_OK) m_sizes->SetSelection(dialog.Recommended());
             });
         }
-        form->Add(sizeRow, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
+        form->Add(sizeRow, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad - kInset));
         form->AddSpacer(FromDIP(8));
         m_sizes->OnSelectionChanged([this](int) { RefreshPreview(); });
     }
-    m_sizeHint = Theme::MakeLabel(m_formCard, wxEmptyString, 10, false, Theme::kMuted);
-    form->Add(m_sizeHint, 0, wxLEFT | wxRIGHT, FromDIP(kPad));
+    m_sizeHint = Theme::MakeLabel(m_options, wxEmptyString, 10, false, Theme::kMuted);
+    form->Add(m_sizeHint, 0, wxLEFT | wxRIGHT, FromDIP(kPad - kInset));
 
     if (product.personalization != Personalization::None) {
         AddSection(form, product.textLabel);
         wxBoxSizer* custom = new wxBoxSizer(wxVERTICAL);
-        m_personalizer->BuildControls(m_formCard, custom, [this](int side) {
+        m_personalizer->BuildControls(m_options, custom, [this](int side) {
             RefreshPreview();
             m_preview->TurnTo(Showcase::PrintAngle(GetProduct(), side));
         });
-        form->Add(custom, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
+        form->Add(custom, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad - kInset));
     }
 
-    AddSection(form, L(wxT("商品特色"), wxT("Details")));
+    wxBoxSizer* details = new wxBoxSizer(wxVERTICAL);
+    AddSection(details, L(wxT("商品特色"), wxT("Details")));
     for (const wxString& line : product.features) {
         wxBoxSizer* row = new wxBoxSizer(wxHORIZONTAL);
-        row->Add(Theme::MakeLabel(m_formCard, wxT("•"), 10, true, Theme::kOrange), 0, wxRIGHT, FromDIP(8));
-        row->Add(Theme::MakeLabel(m_formCard, line, 10, false, Theme::kMuted));
-        form->Add(row, 0, wxLEFT | wxRIGHT, FromDIP(kPad));
-        form->AddSpacer(FromDIP(6));
+        row->Add(Theme::MakeLabel(m_options, wxT("•"), 10, true, Theme::kOrange), 0, wxRIGHT, FromDIP(8));
+        row->Add(Theme::MakeLabel(m_options, line, 10, false, Theme::kMuted));
+        details->Add(row, 0, wxLEFT | wxRIGHT, FromDIP(kPad - kInset));
+        details->AddSpacer(FromDIP(m_compact ? 2 : 6));
     }
+    form->Add(details, 0, wxEXPAND);
 
-    form->AddStretchSpacer();
-    form->Add(new wxStaticLine(m_formCard), 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(kPad));
+    card->Add(new wxStaticLine(m_formCard), 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(kPad));
 
     wxBoxSizer* totals = new wxBoxSizer(wxHORIZONTAL);
     totals->Add(Theme::MakeLabel(m_formCard, L(wxT("數量"), wxT("Quantity")), 12, true), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(14));
@@ -176,12 +189,12 @@ void ProductFrame::BuildLayout() {
     totals->Add(Theme::MakeLabel(m_formCard, L(wxT("小計"), wxT("Subtotal")), 11, false, Theme::kMuted), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(12));
     m_subtotal = Theme::MakeLabel(m_formCard, wxEmptyString, 20, true, Theme::kOrange);
     totals->Add(m_subtotal, 0, wxALIGN_CENTER_VERTICAL);
-    form->AddSpacer(FromDIP(18));
-    form->Add(totals, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
+    card->AddSpacer(FromDIP(m_compact ? 10 : 18));
+    card->Add(totals, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
 
     auto* add = Theme::MakePrimaryButton(m_formCard, L(wxT("加入購物車"), wxT("Add to cart")), 13);
     add->ShowArrow();
-    form->AddSpacer(FromDIP(16));
+    card->AddSpacer(FromDIP(m_compact ? 10 : 16));
     wxBoxSizer* actions = new wxBoxSizer(wxHORIZONTAL);
     actions->Add(add, 1, wxEXPAND);
     if (product.personalization == Personalization::NameAndNumber) {
@@ -191,8 +204,8 @@ void ProductFrame::BuildLayout() {
         actions->Add(team, 0, wxEXPAND | wxLEFT, FromDIP(10));
         team->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { OnTeamOrder(); });
     }
-    form->Add(actions, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
-    form->AddSpacer(FromDIP(kPad));
+    card->Add(actions, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(kPad));
+    card->AddSpacer(FromDIP(m_compact ? 16 : kPad));
 
     body->Add(m_formCard, 5, wxEXPAND);
     wxSizerItem* bodyItem = rootSizer->Add(body, 1, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(16));
@@ -221,7 +234,17 @@ void ProductFrame::BuildLayout() {
     m_minus->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SetQuantity(m_quantity - 1); });
     m_plus->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { SetQuantity(m_quantity + 1); });
 
-    Theme::FitFrameToContent(this, root, wxSize(1060, 740));
+    const int optionsWidth = form->CalcMin().x + wxSystemSettings::GetMetric(wxSYS_VSCROLL_X, this);
+    m_options->SetMinSize(wxSize(optionsWidth, form->CalcMin().y));
+    if (rootSizer->CalcMin().y > Theme::RoomOnScreen(this).y) {
+        form->Show(details, false);
+        m_options->SetMinSize(wxSize(optionsWidth, form->CalcMin().y));
+    }
+    const int fullHeight = rootSizer->CalcMin().y;
+    m_options->SetMinSize(wxSize(optionsWidth, FromDIP(120)));
+    wxSize preferred = FromDIP(wxSize(1060, 740));
+    preferred.y = std::max(preferred.y, fullHeight);
+    Theme::SizeWithinScreen(this, rootSizer->CalcMin(), preferred);
     Centre();
     SetQuantity(1);
     RefreshPreview();
@@ -254,6 +277,7 @@ void ProductFrame::RefreshPreview(bool crossfade) {
     m_sizeValue->SetLabel(product.sizes[size].label);
     m_sizeHint->SetLabel(product.sizes[size].hint);
     m_formCard->Layout();
+        m_options->FitInside();
     m_preview->GetParent()->Layout();
 }
 
@@ -271,6 +295,7 @@ void ProductFrame::RefreshTotals() {
         m_shownSubtotal = target;
         m_subtotal->SetLabel(Theme::FormatPrice(target));
         m_formCard->Layout();
+        m_options->FitInside();
         return;
     }
     const int from = m_shownSubtotal;
@@ -278,6 +303,7 @@ void ProductFrame::RefreshTotals() {
         m_shownSubtotal = (int)std::lround(from + (target - from) * t);
         m_subtotal->SetLabel(Theme::FormatPrice(m_shownSubtotal));
         m_formCard->Layout();
+        m_options->FitInside();
     });
 }
 

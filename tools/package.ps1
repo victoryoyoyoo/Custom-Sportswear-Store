@@ -1,10 +1,10 @@
-﻿param([string]$Version = "v2.3.0")
+﻿param([string]$Version = "v2.3.1")
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-$vs = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+$vs = & $vswhere -all -prerelease -products * -property installationPath | Where-Object { Test-Path (Join-Path $_ "VC\Redist\MSVC") } | Select-Object -First 1
 $msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
 
 & $msbuild CustomSportswearStore.sln /p:Configuration=Release /p:Platform=x64 /m /v:minimal /nologo
@@ -36,7 +36,7 @@ $readme = @"
 - F11 切換全螢幕，Esc 離開全螢幕。
 - 購物車可輸入優惠碼：WELCOME100（滿 NT`$1,000 折 NT`$100）、TEAM10（5 件以上 9 折）。
 - 單筆滿 NT`$2,000 免運費。
-- 本程式為課堂專題展示用途，不會實際收款或寄送商品。
+- 本程式僅供展示，不會實際收款或寄送商品。
 
 系統需求：Windows 10 / 11（64 位元）
 "@

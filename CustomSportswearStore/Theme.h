@@ -71,6 +71,8 @@ namespace Theme {
     Widgets::Card* MakeCard(wxWindow* parent, bool hoverable = false);
 
     void FitFrameToContent(wxTopLevelWindow* window, wxWindow* content, const wxSize& preferredDip);
+    wxSize RoomOnScreen(wxTopLevelWindow* window);
+    void SizeWithinScreen(wxTopLevelWindow* window, wxSize needed, const wxSize& preferred);
 
     Widgets::FlatButton* MakeHeaderButton(wxWindow* parent);
 

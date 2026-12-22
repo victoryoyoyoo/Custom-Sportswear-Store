@@ -3,6 +3,7 @@
 #include <wx/filename.h>
 #include <wx/stdpaths.h>
 #include <wx/dcbuffer.h>
+#include <wx/display.h>
 #include <wx/graphics.h>
 #include <cmath>
 #include <memory>
@@ -256,10 +257,24 @@ Widgets::Card* MakeCard(wxWindow* parent, bool hoverable) {
 }
 
 void FitFrameToContent(wxTopLevelWindow* window, wxWindow* content, const wxSize& preferredDip) {
-    wxSize needed = content->GetBestSize();
-    wxSize preferred = window->FromDIP(preferredDip);
+    SizeWithinScreen(window, content->GetBestSize(), window->FromDIP(preferredDip));
+}
+
+wxSize RoomOnScreen(wxTopLevelWindow* window) {
+    const int index = wxDisplay::GetFromWindow(window);
+    const wxDisplay display(index == wxNOT_FOUND ? 0 : index);
+    return display.GetClientArea().GetSize() - (window->GetSize() - window->GetClientSize());
+}
+
+void SizeWithinScreen(wxTopLevelWindow* window, wxSize needed, const wxSize& preferred) {
+    // A window taller than the screen gets centred with its title bar, and the
+    // close button with it, above the top edge.
+    const wxSize room = RoomOnScreen(window);
+    needed.DecTo(room);
     window->SetMinClientSize(needed);
-    window->SetClientSize(wxSize(std::max(needed.x, preferred.x), std::max(needed.y, preferred.y)));
+    wxSize size(std::max(needed.x, preferred.x), std::max(needed.y, preferred.y));
+    size.DecTo(room);
+    window->SetClientSize(size);
 }
 
 wxPanel* MakeHeader(wxWindow* parent, const wxString& title, const wxString& subtitle,
