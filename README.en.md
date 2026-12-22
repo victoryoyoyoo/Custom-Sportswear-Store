@@ -2,48 +2,29 @@
 
 [繁體中文](README.md)
 
-A Windows desktop shopping app written in C++17 and wxWidgets. It has 14 products in 12 colorways. You can print your name on them, and jerseys also take a number and a team name. The interface switches between Chinese and English.
+A little sports shop on your desktop. 14 products in 12 colors: spin them around, print your name on them, and add a number and team name to a jersey.
 
-<p align="center"><img src="docs/screenshots/turntable.gif" width="640" alt="Dragging a product image to rotate it 360 degrees"></p>
-
-## Features
-
-- Product search, categories and saved items
-- 360 degree preview that updates as you change color, size and printed text
-- Jerseys, team orders and size advice
-- Cart, coupon codes, free shipping over NT$2,000
-- Shipping details, order history, and receipts saved as images
-
-This is a demo. Nothing is charged or shipped.
-
-## Screens
+<p align="center"><img src="docs/screenshots/turntable.gif" width="640" alt="360"></p>
 
 <p align="center">
-  <img src="docs/screenshots/02-products.png" width="49%" alt="All products">
-  <img src="docs/screenshots/03-jersey.png" width="49%" alt="Custom jersey">
+  <img src="docs/screenshots/02-products.png" width="49%" alt="products">
+  <img src="docs/screenshots/03-jersey.png" width="49%" alt="jersey">
 </p>
 <p align="center">
-  <img src="docs/screenshots/06-cart.png" width="49%" alt="Cart">
-  <img src="docs/screenshots/09-orders.png" width="49%" alt="My orders">
+  <img src="docs/screenshots/06-cart.png" width="49%" alt="cart">
+  <img src="docs/screenshots/09-orders.png" width="49%" alt="orders">
 </p>
 
-## Run
+## Try it
 
-[Download the Windows build](../../releases/latest), unzip and run.
+Windows 10 or 11.
 
-## Build
+1. [Download the Windows build](../../releases/latest) (a zip file).
+2. Right-click it and choose Extract All.
+3. Double-click `CustomSportswearStore.exe`. If Windows shows a blue warning, choose More info, then Run anyway.
 
-Requires Visual Studio 2026 (Desktop development with C++, PlatformToolset v145) and wxWidgets 3.3.
+The button at the top right switches between Chinese and English. Checkout is a demo; nothing is charged or shipped.
 
-1. Build wxWidgets as x64 static libraries into `lib\vc_x64_lib`.
-2. Set the `WXWIN` environment variable to the wxWidgets folder, or put a `wx.local.props` in the `CustomSportswearStore` folder (ignored by git):
+## Build it
 
-```xml
-<Project>
-  <PropertyGroup>
-    <WXWIN>C:\wxWidgets-3.3.0</WXWIN>
-  </PropertyGroup>
-</Project>
-```
-
-3. Open `CustomSportswearStore.sln`, choose x64 and press F5.
+Written in C++17 with wxWidgets 3.3 and Visual Studio 2026. Point the `WXWIN` environment variable at a wxWidgets x64 static build, open `CustomSportswearStore.sln` and press F5.
