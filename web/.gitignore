@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-.DS_Store
-Thumbs.db
-server/bin/
-server/obj/
-data/raw/
