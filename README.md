@@ -1,5 +1,7 @@
 # 運動用品客製購物系統
 
+[English](README.en.md)
+
 C++17 和 wxWidgets 寫的 Windows 購物程式，有 14 款商品，每款都能印自己的名字，球衣還可以印姓名和背號。
 
 <p align="center"><img src="docs/screenshots/turntable.gif" width="640" alt="商品圖左右拖曳旋轉 360 度的示範"></p>
