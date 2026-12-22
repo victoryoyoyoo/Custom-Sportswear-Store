@@ -19,12 +19,12 @@ This is a demo. Nothing is charged or shipped.
 ## Screens
 
 <p align="center">
-  <img src="docs/screenshots/02-products.png" width="420" alt="All products">
-  <img src="docs/screenshots/03-jersey.png" width="420" alt="Custom jersey">
+  <img src="docs/screenshots/02-products.png" width="49%" alt="All products">
+  <img src="docs/screenshots/03-jersey.png" width="49%" alt="Custom jersey">
 </p>
 <p align="center">
-  <img src="docs/screenshots/06-cart.png" width="420" alt="Cart">
-  <img src="docs/screenshots/09-orders.png" width="420" alt="My orders">
+  <img src="docs/screenshots/06-cart.png" width="49%" alt="Cart">
+  <img src="docs/screenshots/09-orders.png" width="49%" alt="My orders">
 </p>
 
 ## Run

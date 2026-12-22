@@ -19,12 +19,12 @@
 ## 畫面
 
 <p align="center">
-  <img src="docs/screenshots/02-products.png" width="420" alt="全部商品">
-  <img src="docs/screenshots/03-jersey.png" width="420" alt="客製球衣">
+  <img src="docs/screenshots/02-products.png" width="49%" alt="全部商品">
+  <img src="docs/screenshots/03-jersey.png" width="49%" alt="客製球衣">
 </p>
 <p align="center">
-  <img src="docs/screenshots/06-cart.png" width="420" alt="購物車">
-  <img src="docs/screenshots/09-orders.png" width="420" alt="我的訂單">
+  <img src="docs/screenshots/06-cart.png" width="49%" alt="購物車">
+  <img src="docs/screenshots/09-orders.png" width="49%" alt="我的訂單">
 </p>
 
 ## 怎麼跑
